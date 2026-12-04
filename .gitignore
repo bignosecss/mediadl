@@ -1,0 +1,26 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+*.egg-info/
+dist/
+build/
+
+# Tooling
+.pytest_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+
+# Local secrets and partial downloads
+.env
+*.part
+
+# Downloaded media: only the keep file is tracked
+media/*
+!media/.gitkeep
+
+# OS / editor
+.DS_Store
+.idea/
+.vscode/

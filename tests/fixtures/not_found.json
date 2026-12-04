@@ -1,0 +1,16 @@
+{
+  "resource_response": {
+    "error": {
+      "status": "failure",
+      "http_status": 404,
+      "code": 50,
+      "message": "Pin not found.",
+      "api_error_code": 50,
+      "extra_data": {
+        "message": "None"
+      }
+    },
+    "data": null,
+    "endpoint_name": "v3_get_pin"
+  }
+}

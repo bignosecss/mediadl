@@ -1,0 +1,38 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: Python ${{ matrix.python }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      fail-fast: false
+      matrix:
+        python: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v7
+      - uses: astral-sh/setup-uv@v10.3.3
+        with:
+          python-version: ${{ matrix.python }}
+      - name: Install
+        run: uv sync --frozen --python ${{ matrix.python }}
+      - name: Lint
+        run: |
+          uv run --python ${{ matrix.python }} ruff check .
+          uv run --python ${{ matrix.python }} ruff format --check .
+      - name: Test
+        run: uv run --python ${{ matrix.python }} pytest
+      - name: Build
+        if: matrix.python == '3.13'
+        run: uv build
+      - name: Check distribution metadata
+        if: matrix.python == '3.13'
+        run: uvx twine check dist/*

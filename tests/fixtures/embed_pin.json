@@ -1,0 +1,56 @@
+{
+  "resource_response": {
+    "status": "success",
+    "code": 0,
+    "message": "ok",
+    "endpoint_name": "v3_get_pin",
+    "data": {
+      "id": "4234567890123456789",
+      "title": "",
+      "description": " ",
+      "domain": "example.com",
+      "is_video": true,
+      "created_at": "Sat, 20 Jan 2018 00:44:00 +0000",
+      "link": "https://example.com/embedded-video",
+      "repin_count": 1,
+      "comment_count": 0,
+      "hashtags": [],
+      "seo_description": "Synthetic description for the embedded-video fixture.",
+      "pinner": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "board": {
+        "id": "4234567890123456780",
+        "name": "Example board",
+        "url": "/example_user/example-board/",
+        "owner": {
+          "full_name": "Example Creator",
+          "username": "example_user",
+          "id": "1234567890"
+        }
+      },
+      "videos": null,
+      "story_pin_data": null,
+      "carousel_data": null,
+      "embed": {
+        "height": null,
+        "width": null,
+        "src": "https://example.com/embed/video"
+      },
+      "images": {
+        "236x": {
+          "width": 236,
+          "height": 177,
+          "url": "https://example.com/images/example-embed-236x.jpg"
+        },
+        "736x": {
+          "width": 736,
+          "height": 552,
+          "url": "https://example.com/images/example-embed-736x.jpg"
+        }
+      }
+    }
+  }
+}

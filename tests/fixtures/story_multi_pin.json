@@ -1,0 +1,105 @@
+{
+  "resource_response": {
+    "status": "success",
+    "code": 0,
+    "message": "ok",
+    "endpoint_name": "v3_get_pin",
+    "data": {
+      "id": "6234567890123456789",
+      "title": "Example Multi-page Story",
+      "description": " ",
+      "domain": "example.com",
+      "is_video": false,
+      "created_at": "Sun, 03 Oct 2021 07:37:34 +0000",
+      "link": null,
+      "repin_count": 0,
+      "comment_count": 0,
+      "hashtags": [],
+      "seo_description": "Synthetic multi-page story fixture.",
+      "pinner": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "board": {
+        "id": "6234567890123456780",
+        "name": "Example board",
+        "url": "/example_user/example-board/",
+        "owner": {
+          "full_name": "Example Creator",
+          "username": "example_user",
+          "id": "1234567890"
+        }
+      },
+      "videos": null,
+      "embed": null,
+      "carousel_data": null,
+      "images": {
+        "236x": {
+          "width": 236,
+          "height": 419,
+          "url": "https://example.com/images/example-story-multi-236x.jpg"
+        },
+        "736x": {
+          "width": 736,
+          "height": 1308,
+          "url": "https://example.com/images/example-story-multi-736x.jpg"
+        }
+      },
+      "story_pin_data": {
+        "id": "6234567890123456781",
+        "page_count": 3,
+        "type": "storypindata",
+        "pages": [
+          {
+            "blocks": [
+              {
+                "block_type": 1,
+                "type": "story_pin_image_block",
+                "text": "Cover image only",
+                "video": null
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "block_type": 3,
+                "type": "story_pin_video_block",
+                "text": null,
+                "video": {
+                  "id": "6234567890123456782",
+                  "video_list": {
+                    "V_720P": {
+                      "width": 720,
+                      "height": 1280,
+                      "duration": 5000,
+                      "url": "https://example.com/media/example-story-multi_720p.mp4",
+                      "thumbnail": "https://example.com/thumbs/example-story-multi.jpg"
+                    }
+                  }
+                }
+              },
+              {
+                "block_type": 0,
+                "type": "story_pin_paragraph_block",
+                "text": "Example video page",
+                "video": null
+              }
+            ]
+          },
+          {
+            "blocks": [
+              {
+                "block_type": 1,
+                "type": "story_pin_image_block",
+                "text": "Closing image only",
+                "video": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

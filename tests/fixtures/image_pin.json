@@ -1,0 +1,57 @@
+{
+  "resource_response": {
+    "status": "success",
+    "code": 0,
+    "message": "ok",
+    "endpoint_name": "v3_get_pin",
+    "data": {
+      "id": "5234567890123456789",
+      "title": "",
+      "description": " ",
+      "domain": "example.com",
+      "is_video": false,
+      "created_at": "Sun, 25 Oct 2026 11:30:05 +0000",
+      "link": null,
+      "repin_count": 0,
+      "comment_count": 0,
+      "hashtags": [],
+      "seo_description": "Synthetic SEO description for the image-pin fixture.",
+      "closeup_attribution": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "pinner": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "board": {
+        "id": "5234567890123456780",
+        "name": "Example board",
+        "url": "/example_user/example-board/",
+        "owner": {
+          "full_name": "Example Creator",
+          "username": "example_user",
+          "id": "1234567890"
+        }
+      },
+      "videos": null,
+      "story_pin_data": null,
+      "carousel_data": null,
+      "embed": null,
+      "images": {
+        "236x": {
+          "width": 236,
+          "height": 135,
+          "url": "https://example.com/images/example-image-pin-236x.jpg"
+        },
+        "736x": {
+          "width": 736,
+          "height": 422,
+          "url": "https://example.com/images/example-image-pin-736x.jpg"
+        }
+      }
+    }
+  }
+}

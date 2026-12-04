@@ -1,0 +1,78 @@
+{
+  "resource_response": {
+    "status": "success",
+    "code": 0,
+    "message": "ok",
+    "endpoint_name": "v3_get_pin",
+    "data": {
+      "id": "2234567890123456789",
+      "title": "Example Video",
+      "description": "Synthetic description for the video-pin fixture.",
+      "domain": "example.com",
+      "is_video": false,
+      "created_at": "Thu, 25 Jun 2020 08:27:02 +0000",
+      "link": null,
+      "repin_count": 58,
+      "comment_count": 0,
+      "hashtags": [],
+      "seo_description": "Synthetic SEO description for the video-pin fixture.",
+      "pinner": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "board": {
+        "id": "2234567890123456780",
+        "name": "Example board",
+        "url": "/example_user/example-board/",
+        "owner": {
+          "full_name": "Example Creator",
+          "username": "example_user",
+          "id": "1234567890"
+        }
+      },
+      "videos": {
+        "node_id": "example-video-node",
+        "id": "2234567890123456781",
+        "video_list": {
+          "V_720P": {
+            "url": "https://example.com/media/example-video-pin_720p.mp4",
+            "width": 1080,
+            "height": 1920,
+            "duration": 57700,
+            "thumbnail": "https://example.com/thumbs/example-video-pin.jpg"
+          },
+          "V_HLSV4": {
+            "url": "https://example.com/media/example-video-pin.m3u8",
+            "width": 1080,
+            "height": 1920,
+            "duration": 57700,
+            "thumbnail": "https://example.com/thumbs/example-video-pin.jpg"
+          },
+          "V_HLSV3_MOBILE": {
+            "url": "https://example.com/media/example-video-pin.m3u8",
+            "width": 1080,
+            "height": 1920,
+            "duration": 57700,
+            "thumbnail": "https://example.com/thumbs/example-video-pin.jpg"
+          }
+        }
+      },
+      "story_pin_data": null,
+      "carousel_data": null,
+      "embed": null,
+      "images": {
+        "236x": {
+          "width": 236,
+          "height": 419,
+          "url": "https://example.com/images/example-video-pin-236x.jpg"
+        },
+        "736x": {
+          "width": 736,
+          "height": 1308,
+          "url": "https://example.com/images/example-video-pin-736x.jpg"
+        }
+      }
+    }
+  }
+}

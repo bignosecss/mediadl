@@ -1,0 +1,149 @@
+{
+  "resource_response": {
+    "status": "success",
+    "code": 0,
+    "message": "ok",
+    "endpoint_name": "v3_get_pin",
+    "data": {
+      "id": "3234567890123456789",
+      "title": "Example Story",
+      "description": " ",
+      "domain": "example.com",
+      "is_video": false,
+      "created_at": "Sun, 03 Oct 2021 07:37:34 +0000",
+      "link": null,
+      "repin_count": 195,
+      "comment_count": 0,
+      "hashtags": [],
+      "seo_description": "Synthetic SEO description for the story-pin fixture.",
+      "closeup_attribution": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "pinner": {
+        "full_name": "Example Creator",
+        "username": "example_user",
+        "id": "1234567890"
+      },
+      "board": {
+        "id": "3234567890123456780",
+        "name": "Example board",
+        "url": "/example_user/example-board/",
+        "owner": {
+          "full_name": "Example Creator",
+          "username": "example_user",
+          "id": "1234567890"
+        }
+      },
+      "videos": null,
+      "embed": null,
+      "carousel_data": null,
+      "images": {
+        "236x": {
+          "width": 236,
+          "height": 419,
+          "url": "https://example.com/images/example-story-pin-236x.jpg"
+        },
+        "736x": {
+          "width": 640,
+          "height": 1137,
+          "url": "https://example.com/images/example-story-pin-736x.jpg"
+        }
+      },
+      "story_pin_data": {
+        "id": "3234567890123456781",
+        "page_count": 1,
+        "type": "storypindata",
+        "pages": [
+          {
+            "blocks": [
+              {
+                "block_type": 3,
+                "type": "story_pin_video_block",
+                "text": null,
+                "video": {
+                  "id": "3234567890123456782",
+                  "video_list": {
+                    "V_EXP7": {
+                      "width": 640,
+                      "height": 1138,
+                      "duration": 14900,
+                      "url": "https://example.com/media/example-story-video_720p.mp4",
+                      "thumbnail": "https://example.com/thumbs/example-story-video.jpg",
+                      "captions_urls": null,
+                      "best_captions_url": null,
+                      "block_id": "3234567890123456782",
+                      "bitrates": null
+                    },
+                    "V_EXP4": {
+                      "width": 640,
+                      "height": 1138,
+                      "duration": 14900,
+                      "url": "https://example.com/media/example-story-video_t2.mp4",
+                      "thumbnail": "https://example.com/thumbs/example-story-video.jpg",
+                      "captions_urls": null,
+                      "best_captions_url": null,
+                      "block_id": "3234567890123456782",
+                      "bitrates": null
+                    },
+                    "V_EXP5": {
+                      "width": 640,
+                      "height": 1138,
+                      "duration": 14900,
+                      "url": "https://example.com/media/example-story-video_t3.mp4",
+                      "thumbnail": "https://example.com/thumbs/example-story-video.jpg",
+                      "captions_urls": null,
+                      "best_captions_url": null,
+                      "block_id": "3234567890123456782",
+                      "bitrates": null
+                    },
+                    "V_HLSV3_MOBILE": {
+                      "width": 640,
+                      "height": 1138,
+                      "duration": 14900,
+                      "url": "https://example.com/media/example-story-video.m3u8",
+                      "thumbnail": "https://example.com/thumbs/example-story-video.jpg",
+                      "captions_urls": null,
+                      "best_captions_url": null,
+                      "block_id": "3234567890123456782",
+                      "bitrates": null
+                    },
+                    "V_EXP6": {
+                      "width": 640,
+                      "height": 1138,
+                      "duration": 14900,
+                      "url": "https://example.com/media/example-story-video_t4.mp4",
+                      "thumbnail": "https://example.com/thumbs/example-story-video.jpg",
+                      "captions_urls": null,
+                      "best_captions_url": null,
+                      "block_id": "3234567890123456782",
+                      "bitrates": null
+                    },
+                    "V_EXP3": {
+                      "width": 640,
+                      "height": 1138,
+                      "duration": 14900,
+                      "url": "https://example.com/media/example-story-video_t1.mp4",
+                      "thumbnail": "https://example.com/thumbs/example-story-video.jpg",
+                      "captions_urls": null,
+                      "best_captions_url": null,
+                      "block_id": "3234567890123456782",
+                      "bitrates": null
+                    }
+                  }
+                }
+              },
+              {
+                "block_type": 0,
+                "type": "story_pin_paragraph_block",
+                "text": "Example story text",
+                "video": null
+              }
+            ]
+          }
+        ]
+      }
+    }
+  }
+}

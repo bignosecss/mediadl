@@ -1,0 +1,68 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "mediadl"
+version = "0.2.0"
+description = "Source-agnostic CLI media downloader with a dedicated Pinterest path and yt-dlp for other sites"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.11"
+authors = [{ name = "bignosecss" }]
+keywords = [
+    "cli",
+    "media-downloader",
+    "video-downloader",
+    "pinterest",
+    "twitter",
+    "x",
+    "yt-dlp",
+    "carousel",
+]
+classifiers = [
+    "Environment :: Console",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.11",
+    "Programming Language :: Python :: 3.12",
+    "Programming Language :: Python :: 3.13",
+    "Topic :: Multimedia :: Video",
+]
+dependencies = [
+    "httpx>=0.27",
+    "rich>=13.7",
+    "yt-dlp>=2026.10.26",
+]
+
+[project.urls]
+Homepage = "https://github.com/bignosecss/mediadl"
+Repository = "https://github.com/bignosecss/mediadl"
+Issues = "https://github.com/bignosecss/mediadl/issues"
+
+[project.scripts]
+mdl = "mediadl.cli:main"
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0",
+    "ruff>=0.9",
+]
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/mediadl"]
+
+[tool.pytest.ini_options]
+addopts = "-m 'not live'"
+testpaths = ["tests"]
+markers = [
+    "live: tests that hit the network (pinterest.com, pinimg.com, x.com), skipped by default",
+]
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+src = ["src", "tests"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
