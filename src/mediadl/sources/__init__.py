@@ -8,12 +8,14 @@ from .base import (
     SourceError,
     UnsupportedSourceError,
 )
+from .douyin import DouyinSource
 from .pinterest import PinterestSource
 from .registry import resolve
 from .ytdlp import YtDlpSource
 
 __all__ = [
     "DownloadOptions",
+    "DouyinSource",
     "FetchOptions",
     "PinterestSource",
     "SlotDownload",

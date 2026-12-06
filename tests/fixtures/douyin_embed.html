@@ -1,0 +1,32 @@
+<!doctype html>
+<html>
+  <head><title>Douyin embed</title></head>
+  <body>
+    <script>
+      const decoy = '<div class="video-desc">DECOY</div>' +
+        '<video src="//evil.example/decoy.mp3"></video>';
+    </script>
+    <!-- <div class="nickname">GHOST</div> -->
+    <div data-class="video-desc">DATA-DECOY</div>
+    <div class="player-container">
+      <video
+        class="player-video"
+        controls
+        autoplay
+        data-src="//evil.example/decoy.mp3"
+        src="//example.douyinvod.com/video/tos/example/asset/?a=6383&amp;mime_type=video_mp4&amp;x=1234"
+      ></video>
+      <div class="video-info-container video-info-container-large">
+        <div class="video-title">@ExampleCreator</div>
+        <div class="video-desc false">Example Douyin clip for tests</div>
+      </div>
+      <div class="user-info">
+        <img class="avatar" src="//example.douyinpic.com/avatar.jpeg" />
+        <section>
+          <div class="nickname">ExampleCreator</div>
+        </section>
+      </div>
+      <span class="time-duration">00:34</span>
+    </div>
+  </body>
+</html>

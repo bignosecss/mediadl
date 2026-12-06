@@ -51,14 +51,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="mdl",
         description=(
-            "mediadl downloads media from Pinterest and from any site yt-dlp "
-            "supports, including X/Twitter. Pinterest pins, carousels, stories, "
-            "and boards have a dedicated path; other URLs go through yt-dlp."
+            "mediadl downloads media from Pinterest, Douyin, and any site yt-dlp "
+            "supports, including X/Twitter. Pinterest pins, carousels, stories, and "
+            "boards have a dedicated path; Douyin videos use the embed player rendered "
+            "in headless Chrome; other URLs go through yt-dlp."
         ),
     )
     parser.add_argument(
         "url",
-        help="Pinterest pin/board URL or any http(s) URL yt-dlp supports",
+        help="Pinterest pin/board URL, Douyin video URL, or any http(s) URL yt-dlp supports",
     )
     parser.add_argument(
         "--out",
@@ -82,7 +83,7 @@ def build_parser() -> argparse.ArgumentParser:
         help=(
             "preferred maximum short side for Pinterest direct pinimg renditions "
             "(default: 720; HLS fallback selects among available HLS renditions; "
-            "yt-dlp's main path is not capped)"
+            "Douyin uses the embed player's rendition; yt-dlp's main path is not capped)"
         ),
     )
     parser.add_argument(
@@ -100,7 +101,8 @@ def build_parser() -> argparse.ArgumentParser:
         "--cookies-from-browser",
         metavar="BROWSER[:PROFILE]",
         help=(
-            "read cookies from a logged-in browser for Pinterest requests and yt-dlp, e.g. chrome"
+            "read cookies from a logged-in browser for Pinterest requests, the "
+            "Douyin yt-dlp fallback, and other yt-dlp sites, e.g. chrome"
         ),
     )
     parser.add_argument(

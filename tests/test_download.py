@@ -13,7 +13,7 @@ from mediadl.download import (
     download_direct,
     sha256_file,
 )
-from mediadl.models import DownloadError, NetworkBlockedError
+from mediadl.models import DownloadError, MediaFile, NetworkBlockedError
 
 
 def _client(handler) -> httpx.Client:
@@ -259,3 +259,26 @@ def test_board_with_no_files_and_no_failures_is_an_error(
 )
 def test_is_retryable_ytdlp(reason: str, expected: bool) -> None:
     assert _is_retryable_ytdlp(reason) is expected
+
+
+def test_download_media_forwards_referer_to_direct(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    calls: dict[str, object] = {}
+
+    def fake_download_direct(client, url, dest, **kwargs) -> None:
+        calls.update(kwargs)
+        dest.parent.mkdir(parents=True, exist_ok=True)
+        dest.write_bytes(b"video")
+
+    monkeypatch.setattr(download_module, "download_direct", fake_download_direct)
+
+    media = MediaFile(url="https://example.com/video.mp4", format_id="test")
+    dest = tmp_path / "video.mp4"
+    method, written = download_module.download_media(
+        None, media, dest, referer="https://example.com/"
+    )
+
+    assert method == "direct"
+    assert written == dest
+    assert calls["referer"] == "https://example.com/"

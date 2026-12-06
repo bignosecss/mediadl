@@ -1,4 +1,4 @@
-"""Media downloads: pinimg direct links and yt-dlp fallbacks."""
+"""Media downloads: direct URLs and yt-dlp fallbacks."""
 
 from __future__ import annotations
 
@@ -59,12 +59,14 @@ def download_direct(
     url: str,
     dest: Path,
     *,
+    referer: str = PINTEREST_REFERER,
+    user_agent: str = DEFAULT_USER_AGENT,
     retries: int = 5,
     backoff: float = 1.0,
     sleep: Callable[[float], None] = time.sleep,
     on_retry: RetryCallback | None = None,
 ) -> None:
-    """Stream a pinimg URL to *dest*, retrying transient failures."""
+    """Stream a media URL to *dest*, retrying transient failures."""
     dest.parent.mkdir(parents=True, exist_ok=True)
     part = dest.with_name(f"{dest.name}.part")
     last_reason = "no response"
@@ -77,15 +79,15 @@ def download_direct(
                 "GET",
                 url,
                 headers={
-                    "User-Agent": DEFAULT_USER_AGENT,
+                    "User-Agent": user_agent,
                     "Accept": "*/*",
-                    "Referer": "https://www.pinterest.com/",
+                    "Referer": referer,
                 },
                 follow_redirects=True,
             ) as response:
                 if response.status_code == 404:
                     raise DownloadError(
-                        f"Media URL returned 404: {url}. The pin may have been removed."
+                        f"Media URL returned 404: {url}. The media may have been removed."
                     )
                 if response.status_code in RETRYABLE_STATUS:
                     raise _RetryableDownload(f"HTTP {response.status_code}")
@@ -96,7 +98,7 @@ def download_direct(
 
                 content_type = response.headers.get("content-type", "").lower()
                 if "text/html" in content_type:
-                    raise _RetryableDownload("Pinterest returned an HTML block page")
+                    raise _RetryableDownload("The server returned an HTML block page")
 
                 length = response.headers.get("content-length")
                 if length and length.isdigit():
@@ -141,7 +143,7 @@ def download_direct(
 
     raise NetworkBlockedError(
         f"Could not download {url} after {retries} attempts. Last error: {last_reason}. "
-        "Pinterest throttles some IPs; check the network and retry."
+        "The server may throttle some IPs; check the network and retry."
     )
 
 
@@ -441,6 +443,7 @@ def download_media(
         client,
         media.url,
         dest,
+        referer=referer or PINTEREST_REFERER,
         retries=retries,
         backoff=backoff,
         sleep=sleep,

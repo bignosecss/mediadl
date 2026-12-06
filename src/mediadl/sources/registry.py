@@ -1,4 +1,4 @@
-"""Ordered source resolution: Pinterest first, generic yt-dlp fallback."""
+"""Ordered source resolution: Pinterest, Douyin, then generic yt-dlp."""
 
 from __future__ import annotations
 
@@ -6,6 +6,7 @@ from collections.abc import Callable
 
 from ..api import PinterestAPI
 from .base import Source, UnsupportedSourceError
+from .douyin import DouyinSource
 from .pinterest import PinterestSource
 from .ytdlp import YtDlpSource
 
@@ -17,12 +18,13 @@ def resolve(
 ) -> Source:
     """Return the first registered source that owns *url*.
 
-    Order matters: Pinterest hosts match ``PinterestSource`` before the
-    generic source sees the URL, so carousel/story pins keep their dedicated
-    PinResource path instead of going through yt-dlp.
+    Order matters: Pinterest hosts match ``PinterestSource`` and Douyin hosts
+    match ``DouyinSource`` before the generic source sees the URL, so those
+    sites keep their dedicated paths instead of going through yt-dlp.
     """
     sources: list[Source] = [
         PinterestSource(pinterest_api_factory),
+        DouyinSource(),
         YtDlpSource(),
     ]
     for source in sources:

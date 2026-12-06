@@ -6,9 +6,8 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-`mdl` 是一个命令行媒体下载器。Pinterest 走专用路径，支持 Pin、carousel、story
-和 board；其他受支持的站点统一交给
-[yt-dlp](https://github.com/yt-dlp/yt-dlp)。
+`mdl` 是一个命令行媒体下载器。Pinterest 和抖音走专用路径；其他受支持的站点统一
+交给 [yt-dlp](https://github.com/yt-dlp/yt-dlp)。
 
 它只是一个轻量封装，不是某个平台的全功能客户端：给一个 URL，写出媒体文件和一份
 JSON manifest。
@@ -17,6 +16,7 @@ JSON manifest。
 
 - 一个命令处理多个来源，自动选择对应的 source。
 - 支持 Pinterest 视频 Pin、多页 carousel / story Pin、board 和嵌入视频。
+- 支持抖音视频，通过无头 Chrome 渲染官方 embed 播放器，必要时回退到 yt-dlp。
 - 支持 X/Twitter 推文，包括一条推文里有多个视频的情况。
 - 支持任何 yt-dlp 能解析的其他站点。
 - 可以只下载指定 slot；支持 JSON 输出和带文件大小、SHA-256 的 manifest。
@@ -28,12 +28,17 @@ JSON manifest。
 | 来源 | 内容 | URL 示例 | 处理方式 |
 |---|---|---|---|
 | Pinterest | pin、carousel、story、board | `pinterest.com/pin/<pin_id>/`、`pin.it/<short>`、`pinterest.com/<user>/<board>/` | 专用 `PinterestSource`：Pinterest 网页客户端使用的未公开 PinResource 端点负责 Pin 元数据和 carousel/story 下载；board、嵌入视频和普通 Pin 下载走 yt-dlp |
+| 抖音 | 视频作品 | `douyin.com/video/<aweme_id>`、`v.douyin.com/<short>`、`open.douyin.com/player/video?vid=<aweme_id>` | 专用 `DouyinSource`：用无头 Chrome 渲染官方 embed 播放器，下载 DOM 中暴露的 MP4；Chrome 不可用或渲染失败时回退到 yt-dlp |
 | X/Twitter | 推文，包括多视频推文 | `x.com/<user>/status/<tweet_id>`、`twitter.com/<user>/status/<tweet_id>` | `YtDlpSource` |
 | 其他站点 | 任何有 yt-dlp 提取器的内容 | 任意 `http(s)` URL | `YtDlpSource`；见 [yt-dlp supported sites](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) |
 
 Pinterest 部分只处理视频内容。carousel 里的纯图片页会记录为跳过；story 只按视频
 block 编号，不含视频的 story 页不参与编号，也不会出现在 `skipped` 里。完全没有
 视频的 Pin 会作为错误报告，不下载任何文件。
+
+抖音部分只处理单个视频作品。图文 carousel 和直播暂不支持；图文作品的 embed 源是
+MP3，会作为 `NoVideoError` 报告，而不会当音频保存。抖音主路径需要
+Chrome 或 Chromium。
 
 ## 安装
 
@@ -80,6 +85,15 @@ sudo apt install ffmpeg
 Windows 可以从 [ffmpeg.org](https://ffmpeg.org/download.html) 或包管理器安装，
 并确保 `ffmpeg` 在 `PATH` 里。用 `ffmpeg -version` 检查。
 
+### Chrome 或 Chromium（用于抖音）
+
+抖音主路径需要用 Chrome 兼容浏览器渲染官方 embed 播放器。`mdl` 会依次查找
+`MEDIADL_CHROME`、`PATH` 里常见的 Chrome、Chromium、Edge、Brave 可执行文件，
+以及 macOS 和 Windows 的标准安装位置。找不到浏览器时，抖音 URL 会回退到
+yt-dlp；这个回退通常需要 cookie。
+
+Pinterest、X/Twitter 和 yt-dlp 的其他站点不需要 Chrome。
+
 ## 快速开始
 
 任意 yt-dlp 支持的站点：
@@ -112,6 +126,12 @@ X/Twitter 推文：
 
 ```bash
 mdl "https://x.com/<user>/status/<tweet_id>" --out media
+```
+
+抖音视频：
+
+```bash
+mdl "https://www.douyin.com/video/<aweme_id>" --out media
 ```
 
 上面的命令都使用占位符。请换成你有权下载的 URL；先读
@@ -175,6 +195,32 @@ manifest: media/<board-title>/manifest.json
 
 **嵌入视频。** Pin 内嵌第三方播放器（例如 Vimeo）时，把嵌入 URL 交给 yt-dlp。
 
+### 抖音
+
+抖音网页详情 API 需要 Argus 签名，未签名请求会返回 403。本项目不重写该签名，而是
+用无头 Chrome 渲染抖音官方 embed 播放器：
+
+```text
+https://open.douyin.com/player/video?vid=<aweme_id>&autoplay=1
+```
+
+渲染后的 DOM 会暴露可播放的 MP4，下载时带上
+`Referer: https://open.douyin.com/`。同一个 DOM 还提供描述、作者昵称和时长：
+
+```bash
+mdl "https://www.douyin.com/video/<aweme_id>" --out media
+```
+
+支持的 URL 形式包括 `/video/<id>`、`/note/<id>`、`/share/video/<id>`、查询参数
+（`modal_id`、`vid`、`item_id`、`aweme_id`）、`v.douyin.com` 短链，以及纯
+数字 aweme id。完整流程见 [`docs/douyin.md`](docs/douyin.md)。
+
+Chrome 不可用或 embed 渲染失败时，会回退到 yt-dlp。没有单个视频 id 的 URL 也会
+回退到 yt-dlp，因此主页展开取决于 yt-dlp。这个回退通常需要新的 cookie；必要时
+使用 `--cookies-from-browser`。图文 carousel 不受支持：它的 embed 源是 MP3，
+`mdl` 会给出明确的 `NoVideoError`，不会保存音频。embed 源为空、`blob:` 或非 MP4
+时，会按 embed 失败处理，同样走 yt-dlp 回退。
+
 ### X/Twitter
 
 X/Twitter 完全走 yt-dlp。单视频推文产生一个 slot；多视频推文会变成播放列表，
@@ -226,6 +272,7 @@ mdl "https://www.pinterest.com/pin/<pin_id>/" --json > result.json
 ```bash
 mdl "https://www.pinterest.com/pin/<pin_id>/" --cookies-from-browser chrome
 mdl "https://x.com/<user>/status/<tweet_id>" --cookies-from-browser "chrome:Profile 1"
+mdl "https://www.douyin.com/video/<aweme_id>" --cookies-from-browser chrome
 ```
 
 参数是浏览器名，后面可以跟 profile。yt-dlp 支持常见浏览器（例如 `chrome`、
@@ -233,9 +280,10 @@ mdl "https://x.com/<user>/status/<tweet_id>" --cookies-from-browser "chrome:Prof
 
 Pinterest 路径会在本机读取浏览器 cookie，只保留 Pinterest 和 Pinimg 域，再交给
 API 客户端。通用 yt-dlp 路径则由 yt-dlp 自己读取浏览器 cookie，并按提取器的需要
-使用。cookie 只会发送给正在访问的站点，`mediadl` 不会把它发给作者或任何无关的
-服务。使用 cookie 可能违反平台服务条款，风险由使用者承担。不要分享 cookie 文件
-或浏览器 profile。
+使用。Chrome embed 播放器路径不使用 cookie（embed 页面是公开的），但抖音回退到
+yt-dlp 时会把 cookie 交给 yt-dlp。cookie 只会发送给正在访问的站点，`mediadl`
+不会把它发给作者或任何无关的服务。使用 cookie 可能违反平台服务条款，风险由使用者
+承担。不要分享 cookie 文件或浏览器 profile。
 
 ### 重试与退出码
 
@@ -256,13 +304,13 @@ API 客户端。通用 yt-dlp 路径则由 yt-dlp 自己读取浏览器 cookie�
 
 | 参数 | 默认值 | 说明 |
 |---|---|---|
-| `URL` | 必填 | Pinterest Pin/board URL，或任何 yt-dlp 支持的 `http(s)` URL |
+| `URL` | 必填 | Pinterest Pin/board URL、抖音视频 URL，或任何 yt-dlp 支持的 `http(s)` URL |
 | `--out DIR` | `media` | 输出根目录。每个 Pin 或推文写到 `DIR/<source_id>/` |
 | `--slot N` | 全部 slot | 只下载一个 carousel 页、story 视频 slot 或 playlist 条目，下标从 0 开始；board 不支持 |
-| `--quality P` | `720` | Pinterest 直链 pinimg 格式的首选最大短边（carousel、story，以及普通 Pin 的 API 回退）；HLS 回退会在可用 HLS 格式间选择；不限制 yt-dlp 主路径 |
+| `--quality P` | `720` | Pinterest 直链 pinimg 格式的首选最大短边（carousel、story，以及普通 Pin 的 API 回退）；HLS 回退会在可用 HLS 格式间选择；抖音使用 embed 播放器提供的版本；不限制 yt-dlp 主路径 |
 | `--json` | 关 | 把机器可读结果写到 stdout |
 | `--manifest`、`--no-manifest` | 开 | 是否在文件旁边写 `manifest.json` |
-| `--cookies-from-browser BROWSER[:PROFILE]` | 关 | 从已登录浏览器读取 cookie，供 Pinterest 请求和 yt-dlp 使用，例如 `chrome`、`chrome:Profile 1` |
+| `--cookies-from-browser BROWSER[:PROFILE]` | 关 | 从已登录浏览器读取 cookie，供 Pinterest 请求、抖音的 yt-dlp 回退和其他 yt-dlp 站点使用，例如 `chrome`、`chrome:Profile 1` |
 | `--retries N` | `5` | 每个网络请求的尝试次数，指数退避 |
 | `--debug` | 关 | 未预期异常时打印 traceback |
 | `--version` | | 打印版本并退出 |
@@ -368,7 +416,7 @@ Pin 和推文文件名为 `<source_id>_slot<NN>_<slug>.<ext>`。Pinterest 直链
     "url": "https://www.pinterest.com/pin/<pin_id>/",
     "entries": 3
   },
-  "tool": { "name": "mediadl", "version": "0.2.0" }
+  "tool": { "name": "mediadl", "version": "0.3.0" }
 }
 ```
 
@@ -399,6 +447,11 @@ URL
  │                        │    └─ embed ───────────> yt-dlp
  │                        └─ 纯图片 / 无视频 ────> 报错
  │
+ ├─ 抖音域 ───────────> DouyinSource
+ │                        ├─ embed 播放器 ──> 无头 Chrome DOM ──> MP4 直链
+ │                        │                      （图文作品 ──> NoVideoError）
+ │                        └─ Chrome 缺失 / embed 失败 ──> yt-dlp 回退
+ │
  └─ 其他 http(s) ──────> YtDlpSource ───────────> yt-dlp
 ```
 
@@ -407,16 +460,17 @@ URL
 `name`、`matches`、`is_collection`、`fetch`、`download_slot`、`close`。
 
 [`src/mediadl/sources/registry.py`](src/mediadl/sources/registry.py) 按顺序解析
-URL。`PinterestSource` 先匹配，所以 Pinterest Pin 会保留专用路径；剩下的
-`http(s)` URL 交给 `YtDlpSource`。没有 source 认领时抛出
-`UnsupportedSourceError`。
+URL：`PinterestSource`、`DouyinSource`，最后是 `YtDlpSource`。专用 source 先
+匹配，所以它们的 URL 会保留专用路径；剩下的 `http(s)` URL 交给 `YtDlpSource`。
+没有 source 认领时抛出 `UnsupportedSourceError`。
 
 Pinterest 路径在
 [`src/mediadl/sources/pinterest.py`](src/mediadl/sources/pinterest.py) 和
 [`src/mediadl/api.py`](src/mediadl/api.py)；PinResource 响应由
 [`src/mediadl/parse.py`](src/mediadl/parse.py) 解析成共享的 `Pin` / `Slot`
-模型；下载和 yt-dlp 封装在
-[`src/mediadl/download.py`](src/mediadl/download.py)。CLI 在
+模型。抖音 embed 播放器路径在
+[`src/mediadl/sources/douyin.py`](src/mediadl/sources/douyin.py)；下载和 yt-dlp
+封装在 [`src/mediadl/download.py`](src/mediadl/download.py)。CLI 在
 [`src/mediadl/cli.py`](src/mediadl/cli.py)，负责组合 source 和处理输出；具体的
 平台抓取、下载逻辑在 source 模块里。
 
@@ -458,6 +512,12 @@ story Pin 用同样的思路跨页处理，因为 yt-dlp 的 story 路径只会�
 - **私有或需要登录的内容。** 先在浏览器里登录对应站点，再传
   `--cookies-from-browser <browser>`。浏览器正在运行、使用非默认 profile、或
   cookie 存在系统钥匙串里时，读取可能失败。
+- **抖音需要 Chrome 或 Chromium。** 主路径用无头 Chrome 兼容浏览器渲染抖音的
+  embed 播放器。没有浏览器时会回退到 yt-dlp，而 yt-dlp 通常需要新的 cookie。
+  可以用 `MEDIADL_CHROME` 指定具体二进制。embed 页面里的 DOM class 可能无预告
+  变化；变化时需要同时更新解析器和 fixtures。
+- **抖音图文作品和直播不受支持。** 图文 carousel 的 embed 源是 MP3，会抛出
+  `NoVideoError`，不会当音频保存。一个 URL 最多产出一个视频 slot。
 - **Pinterest 网络阻断。** 部分 IP 会被 Pinterest 间歇性重置 TLS，或收到
   403/429。请求会按退避重试；全部失败时会给出明确错误，而不是裸 traceback。
   稍后重试或更换网络可能有帮助。
@@ -485,11 +545,12 @@ uv run ruff format --check .
 需要联网的测试是可选的，目标从环境变量读取；变量未设置时对应测试会跳过：
 
 ```bash
-MEDIADL_LIVE_PIN=<pin_id> MEDIADL_LIVE_X_URL=<x_url> uv run pytest -m live
+MEDIADL_LIVE_PIN=<pin_id> MEDIADL_LIVE_X_URL=<x_url> \
+MEDIADL_LIVE_DOUYIN_URL=<douyin_url> uv run pytest -m live
 ```
 
-CI 不运行这些测试。CI 在 Python 3.11、3.12、3.13 上跑 lint 和离线测试，并构建
-发行包。
+抖音的 live 测试在未安装 Chrome/Chromium 时也会跳过。CI 不运行这些测试。CI 在
+Python 3.11、3.12、3.13 上跑 lint 和离线测试，并构建发行包。
 
 ## 法务与合规
 
@@ -505,6 +566,9 @@ CI 不运行这些测试。CI 在 Python 3.11、3.12、3.13 上跑 lint 和离�
   有文档的公开 API。自动化访问和浏览器兼容的请求头可能违反 Pinterest 的服务
   条款；该端点可能随时变更、限流或封禁请求。这些请求头只用于兼容，不是认证，
   也不绕过访问控制。
+- 抖音路径在本机无头浏览器里渲染抖音公开的 embed 播放器，并下载播放器暴露的
+  MP4。它不逆向抖音的请求签名；它使用抖音公开的 embed 播放器。embed 页面未公开，
+  可能变化或限制自动化访问。
 - 本工具不实现 DRM 绕过，不破解付费墙，也不绕过访问控制。某个 URL 能否下载，
   取决于站点、你的账号和 yt-dlp 的提取器。这不表示任何具体下载行为一定合法。
 - `--cookies-from-browser` 只在本机读取浏览器 profile 里的 cookie，并且只用于

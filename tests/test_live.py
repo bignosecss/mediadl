@@ -1,8 +1,10 @@
-"""Opt-in tests that touch pinterest.com, pinimg.com, and x.com.
+"""Opt-in tests that touch pinterest.com, pinimg.com, x.com, and douyin.com.
 
-Run with ``uv run pytest -m live``. Set ``MEDIADL_LIVE_PIN`` and
-``MEDIADL_LIVE_X_URL`` to targets you are allowed to fetch; each test is
-skipped when its variable is unset. CI never runs these.
+Run with ``uv run pytest -m live``. Set ``MEDIADL_LIVE_PIN``,
+``MEDIADL_LIVE_X_URL``, and ``MEDIADL_LIVE_DOUYIN_URL`` to targets you are
+allowed to fetch; each test is skipped when its variable is unset, and the
+Douyin test also skips when Chrome/Chromium is not installed. CI never runs
+these.
 """
 
 from __future__ import annotations
@@ -17,9 +19,11 @@ from mediadl.download import download_direct, sha256_file
 from mediadl.models import PinKind
 from mediadl.parse import pin_id_from_url
 from mediadl.sources import FetchOptions, resolve
+from mediadl.sources.douyin import find_chrome
 
 LIVE_PIN_ENV = "MEDIADL_LIVE_PIN"
 LIVE_X_ENV = "MEDIADL_LIVE_X_URL"
+LIVE_DOUYIN_ENV = "MEDIADL_LIVE_DOUYIN_URL"
 
 
 def _live_value(name: str) -> str:
@@ -75,4 +79,21 @@ def test_live_x_video_metadata() -> None:
     assert pin.video_slots
     media = pin.video_slots[0].formats[0]
     assert media.url
+    assert media.duration_s is None or media.duration_s > 0
+
+
+@pytest.mark.live
+def test_live_douyin_video_metadata() -> None:
+    url = _live_value(LIVE_DOUYIN_ENV)
+    if find_chrome() is None:
+        pytest.skip("Chrome/Chromium is required for the Douyin embed player")
+    source = resolve(url)
+    try:
+        pin = source.fetch(url, FetchOptions())
+    finally:
+        source.close()
+    assert pin.provider == "douyin"
+    assert pin.video_slots
+    media = pin.video_slots[0].formats[0]
+    assert media.url.startswith("http")
     assert media.duration_s is None or media.duration_s > 0

@@ -14,7 +14,7 @@ class MediaDLError(Exception):
 
 
 class NetworkBlockedError(MediaDLError):
-    """Pinterest kept resetting the connection or returned transient errors."""
+    """A site kept resetting the connection or returned transient errors."""
 
 
 class MediaUnavailableError(MediaDLError):
@@ -22,7 +22,7 @@ class MediaUnavailableError(MediaDLError):
 
 
 class NoVideoError(MediaDLError):
-    """The pin does not contain any video."""
+    """The requested page does not contain a downloadable video."""
 
 
 class DownloadError(MediaDLError):
