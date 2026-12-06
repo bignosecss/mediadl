@@ -9,6 +9,7 @@ from mediadl.download import PINTEREST_REFERER, _ytdl_options
 from mediadl.models import Pin, PinKind
 from mediadl.parse import build_filename
 from mediadl.sources import (
+    DouyinSource,
     DownloadOptions,
     FetchOptions,
     PinterestSource,
@@ -81,6 +82,11 @@ PLAYLIST = {
     [
         ("https://www.pinterest.com/pin/1234567890123456789/", PinterestSource),
         ("https://www.pinterest.ca/example-user/example-board/", PinterestSource),
+        (
+            "https://www.douyin.com/video/7714774063885673593",
+            DouyinSource,
+        ),
+        ("https://v.douyin.com/example/", DouyinSource),
         (X_URL, YtDlpSource),
         (
             "https://twitter.com/example_user/status/1234567890123456789",

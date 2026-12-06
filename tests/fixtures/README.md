@@ -16,6 +16,8 @@ media item.
 | `image_pin.json` | image-only pin |
 | `not_found.json` | 404 error envelope |
 | `empty_data.json` | `status: success` with `data: null` |
+| `douyin_embed.html` | rendered Douyin embed player with an MP4 `src` and metadata classes |
+| `douyin_embed_image.html` | rendered Douyin image post whose `<video>` points at an MP3 |
 
 ## Sanitization
 
@@ -27,8 +29,9 @@ media item.
 - Titles, descriptions, SEO descriptions, and story text are synthesized.
   The carousel description keeps a four-item numbered list because slug
   assignment depends on that list.
-- Every link and media URL points at `example.com`. No Pinimg, Instagram,
-  Vimeo, or other third-party URL is retained.
+- Every link and media URL points at an example domain (`example.com`,
+  `example.douyinvod.com`, or `example.douyinpic.com`). No Pinimg, Instagram,
+  Vimeo, Douyin, or other third-party URL is retained.
 - Ad and tracking fields, along with redundant image-size variants, were
   removed.
 - The fixtures contain no cookies, tokens, or private account data.

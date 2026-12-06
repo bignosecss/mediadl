@@ -6,8 +6,8 @@
 [![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue)](https://www.python.org/downloads/)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue)](LICENSE)
 
-`mdl` is a command-line media downloader. Pinterest has a dedicated path for
-pins, carousels, stories, and boards; every other supported site goes through
+`mdl` is a command-line media downloader. Pinterest and Douyin have dedicated
+paths; every other supported site goes through
 [yt-dlp](https://github.com/yt-dlp/yt-dlp).
 
 It is a small wrapper, not a platform client: give it a URL, and it writes the
@@ -18,6 +18,8 @@ media files plus a JSON manifest.
 - One CLI for multiple sources. Source selection is automatic.
 - Pinterest video pins, multi-page carousel/story pins, boards, and embedded
   videos.
+- Douyin video posts through Douyin's official embed player rendered in
+  headless Chrome, with a yt-dlp fallback.
 - X/Twitter posts, including posts with multiple videos.
 - Any other site with a yt-dlp extractor.
 - Per-slot downloads, JSON output, and a manifest with sizes and SHA-256
@@ -30,6 +32,7 @@ media files plus a JSON manifest.
 | Source | What | URL examples | Handling |
 |---|---|---|---|
 | Pinterest | pin, carousel, story, board | `pinterest.com/pin/<pin_id>/`, `pin.it/<short>`, `pinterest.com/<user>/<board>/` | Dedicated `PinterestSource`: the undocumented PinResource endpoint used by Pinterest's web client for pin metadata and carousel/story downloads; yt-dlp for boards, embeds, and ordinary-pin downloads |
+| Douyin | video posts | `douyin.com/video/<aweme_id>`, `v.douyin.com/<short>`, `open.douyin.com/player/video?vid=<aweme_id>` | Dedicated `DouyinSource`: renders the official embed player with headless Chrome and downloads the MP4 it exposes; falls back to yt-dlp when Chrome is unavailable or the embed fails |
 | X/Twitter | posts, including multi-video posts | `x.com/<user>/status/<tweet_id>`, `twitter.com/<user>/status/<tweet_id>` | `YtDlpSource` |
 | Other sites | anything with a yt-dlp extractor | any `http(s)` URL | `YtDlpSource`; see the [yt-dlp supported sites list](https://github.com/yt-dlp/yt-dlp/blob/master/supportedsites.md) |
 
@@ -37,6 +40,11 @@ Pinterest support covers video content. Image-only pages inside a carousel are
 reported as skipped. Story pins are numbered by video block only; story pages
 with no video are not numbered and do not appear under `skipped`. A pin with no
 video at all is reported as an error, and nothing is downloaded.
+
+Douyin support covers single video posts. Image carousel posts and live streams
+are not supported; an image post whose embed source is an MP3 is reported as a
+`NoVideoError` rather than being downloaded as audio. The primary Douyin path
+needs Chrome or Chromium.
 
 ## Install
 
@@ -87,6 +95,16 @@ On Windows, install ffmpeg from [ffmpeg.org](https://ffmpeg.org/download.html)
 or a package manager and make sure `ffmpeg` is on `PATH`. Check the install
 with `ffmpeg -version`.
 
+### Chrome or Chromium (for Douyin)
+
+The primary Douyin path renders Douyin's official embed player with a
+Chrome-compatible browser. `mdl` looks for `MEDIADL_CHROME`, then common Chrome,
+Chromium, Edge, and Brave binaries on `PATH`, then the standard macOS and
+Windows install locations. If no browser is found, Douyin URLs go through
+yt-dlp instead; that fallback often needs cookies.
+
+You do not need Chrome for Pinterest, X/Twitter, or other yt-dlp sites.
+
 ## Quick start
 
 Any site yt-dlp supports:
@@ -119,6 +137,12 @@ An X/Twitter post:
 
 ```bash
 mdl "https://x.com/<user>/status/<tweet_id>" --out media
+```
+
+A Douyin video:
+
+```bash
+mdl "https://www.douyin.com/video/<aweme_id>" --out media
 ```
 
 The commands use placeholders. Replace them with URLs you are allowed to
@@ -191,6 +215,37 @@ manifest: media/<board-title>/manifest.json
 **Embedded video.** Pins that wrap a third-party player (for example Vimeo)
 are passed to yt-dlp as an embed URL.
 
+### Douyin
+
+Douyin's web detail API requires a signed Argus request and returns 403 for
+unsigned calls. Instead of reimplementing that signature, `mdl` renders
+Douyin's official embed player in headless Chrome:
+
+```text
+https://open.douyin.com/player/video?vid=<aweme_id>&autoplay=1
+```
+
+The rendered DOM exposes the playable MP4, which is downloaded directly with
+`Referer: https://open.douyin.com/`. The same DOM supplies the description,
+creator nickname, and duration:
+
+```bash
+mdl "https://www.douyin.com/video/<aweme_id>" --out media
+```
+
+Accepted URL forms include `/video/<id>`, `/note/<id>`, `/share/video/<id>`,
+query parameters (`modal_id`, `vid`, `item_id`, `aweme_id`), `v.douyin.com`
+short links, and a bare numeric aweme id. See [`docs/douyin.md`](docs/douyin.md)
+for the full pipeline.
+
+If Chrome is missing or the embed player fails to render, the source falls back
+to yt-dlp. URLs without a single video id also fall back to yt-dlp, so profile
+expansion depends on yt-dlp. That fallback is often blocked without fresh
+cookies; use `--cookies-from-browser` if needed. Image carousel posts are not
+supported: their embed source is an MP3, and `mdl` reports a clear
+`NoVideoError` instead of saving audio. An empty, `blob:`, or non-MP4 embed
+source is treated as an embed failure and also goes through the yt-dlp fallback.
+
 ### X/Twitter
 
 X/Twitter goes through yt-dlp. A post with one video produces one slot. A post
@@ -245,6 +300,7 @@ Use `--cookies-from-browser` when the content requires a logged-in session:
 ```bash
 mdl "https://www.pinterest.com/pin/<pin_id>/" --cookies-from-browser chrome
 mdl "https://x.com/<user>/status/<tweet_id>" --cookies-from-browser "chrome:Profile 1"
+mdl "https://www.douyin.com/video/<aweme_id>" --cookies-from-browser chrome
 ```
 
 The value is a browser name, optionally followed by a profile. yt-dlp supports
@@ -254,10 +310,12 @@ exact list depends on the yt-dlp version and the operating system.
 For Pinterest requests, the browser cookie store is read locally and filtered
 to Pinterest and Pinimg domains before the API client uses it. For the generic
 yt-dlp path, yt-dlp reads the browser store itself and supplies the cookies its
-extractor asks for. Cookies are sent only to the site being accessed; `mediadl`
-does not send them to the author or any unrelated service. Using cookies may
-violate a site's terms of service, and the risk is yours. Do not share cookie
-files or browser profiles.
+extractor asks for. Cookies are not used by the Chrome embed-player path — the
+embed page is public — but they are passed to the yt-dlp fallback for Douyin.
+Cookies are sent only to the site being accessed; `mediadl` does not send them
+to the author or any unrelated service. Using cookies may violate a site's
+terms of service, and the risk is yours. Do not share cookie files or browser
+profiles.
 
 ### Retries and exit codes
 
@@ -280,13 +338,13 @@ indefinitely.
 
 | Option | Default | Description |
 |---|---|---|
-| `URL` | required | Pinterest pin/board URL or any `http(s)` URL yt-dlp supports |
+| `URL` | required | Pinterest pin/board URL, Douyin video URL, or any `http(s)` URL yt-dlp supports |
 | `--out DIR` | `media` | Output root. Each pin or post is written under `DIR/<source_id>/` |
 | `--slot N` | all slots | Download one 0-based carousel page, story video slot, or playlist item. Not valid for boards |
-| `--quality P` | `720` | Preferred maximum short side for Pinterest direct pinimg renditions (carousel, story, and the ordinary-pin API fallback); HLS fallback selects among available HLS renditions; does not cap yt-dlp's main path |
+| `--quality P` | `720` | Preferred maximum short side for Pinterest direct pinimg renditions (carousel, story, and the ordinary-pin API fallback); HLS fallback selects among available HLS renditions; Douyin uses the embed player's rendition; does not cap yt-dlp's main path |
 | `--json` | off | Print a machine-readable result to stdout |
 | `--manifest`, `--no-manifest` | on | Write `manifest.json` next to the files |
-| `--cookies-from-browser BROWSER[:PROFILE]` | off | Read cookies from a logged-in browser for Pinterest requests and yt-dlp, e.g. `chrome`, `chrome:Profile 1` |
+| `--cookies-from-browser BROWSER[:PROFILE]` | off | Read cookies from a logged-in browser for Pinterest requests, the Douyin yt-dlp fallback, and other yt-dlp sites, e.g. `chrome`, `chrome:Profile 1` |
 | `--retries N` | `5` | Attempts per network request, with exponential backoff |
 | `--debug` | off | Show a traceback for unexpected failures |
 | `--version` | | Print the version and exit |
@@ -399,7 +457,7 @@ It is written atomically after the downloads finish. Abridged example:
     "url": "https://www.pinterest.com/pin/<pin_id>/",
     "entries": 3
   },
-  "tool": { "name": "mediadl", "version": "0.2.0" }
+  "tool": { "name": "mediadl", "version": "0.3.0" }
 }
 ```
 
@@ -433,6 +491,11 @@ URL
  │                       │    └─ embed ────────────> yt-dlp
  │                       └─ image-only / no video ─> error
  │
+ ├─ Douyin host ─────> DouyinSource
+ │                       ├─ embed player ──> headless Chrome DOM ──> direct MP4
+ │                       │                      (image post ──> NoVideoError)
+ │                       └─ Chrome missing / embed failed ──> yt-dlp fallback
+ │
  └─ any other http(s) ─> YtDlpSource ───────────> yt-dlp
 ```
 
@@ -441,18 +504,21 @@ Sources implement the `Source` protocol in
 `name`, `matches`, `is_collection`, `fetch`, `download_slot`, and `close`.
 
 [`src/mediadl/sources/registry.py`](src/mediadl/sources/registry.py) resolves a
-URL in order. `PinterestSource` is tried first, so Pinterest pins keep their
-dedicated path; any remaining `http(s)` URL goes to `YtDlpSource`. A URL with
-no source raises `UnsupportedSourceError`.
+URL in order: `PinterestSource`, then `DouyinSource`, then `YtDlpSource`. The
+dedicated sources are tried first, so their URLs keep their dedicated paths;
+any remaining `http(s)` URL goes to `YtDlpSource`. A URL with no source raises
+`UnsupportedSourceError`.
 
 The Pinterest path is implemented in
 [`src/mediadl/sources/pinterest.py`](src/mediadl/sources/pinterest.py) and
 [`src/mediadl/api.py`](src/mediadl/api.py). The PinResource response is parsed
 into the shared `Pin` and `Slot` models by
-[`src/mediadl/parse.py`](src/mediadl/parse.py). Downloads and yt-dlp wrapping
-live in [`src/mediadl/download.py`](src/mediadl/download.py). The CLI in
-[`src/mediadl/cli.py`](src/mediadl/cli.py) composes sources and handles output;
-site-specific fetching and downloading live in the source modules.
+[`src/mediadl/parse.py`](src/mediadl/parse.py). The Douyin embed-player path is
+in [`src/mediadl/sources/douyin.py`](src/mediadl/sources/douyin.py). Downloads
+and yt-dlp wrapping live in [`src/mediadl/download.py`](src/mediadl/download.py).
+The CLI in [`src/mediadl/cli.py`](src/mediadl/cli.py) composes sources and
+handles output; site-specific fetching and downloading live in the source
+modules.
 
 ### Adding a platform
 
@@ -497,6 +563,14 @@ notes, see [`docs/pinterest-carousel.md`](docs/pinterest-carousel.md).
   pass `--cookies-from-browser <browser>`. Cookie extraction can fail if the
   browser is running, uses a non-default profile, or stores cookies behind an
   OS keychain.
+- **Douyin needs Chrome or Chromium.** The primary path renders Douyin's embed
+  player in a headless Chrome-compatible browser. Without one, `mdl` falls back
+  to yt-dlp, which is often blocked without fresh cookies. Set `MEDIADL_CHROME`
+  to choose a specific binary. The embed page's DOM classes can change without
+  notice; if they do, update the parser and fixtures together.
+- **Douyin image posts and live streams are unsupported.** Image carousel posts
+  render an MP3 in the embed player, so they raise `NoVideoError` instead of
+  being saved as audio. One URL produces at most one video slot.
 - **Pinterest network blocks.** Pinterest intermittently resets TLS
   connections or returns 403/429 from some IP ranges. Requests are retried with
   backoff. If all attempts fail, the error says so instead of printing a raw
@@ -531,9 +605,11 @@ Opt-in live tests read their targets from the environment and skip when a
 variable is unset:
 
 ```bash
-MEDIADL_LIVE_PIN=<pin_id> MEDIADL_LIVE_X_URL=<x_url> uv run pytest -m live
+MEDIADL_LIVE_PIN=<pin_id> MEDIADL_LIVE_X_URL=<x_url> \
+MEDIADL_LIVE_DOUYIN_URL=<douyin_url> uv run pytest -m live
 ```
 
+The Douyin live test also skips when Chrome/Chromium is not installed.
 They are not run in CI. CI runs lint and the offline suite on Python 3.11,
 3.12, and 3.13, and builds the package.
 
@@ -555,6 +631,10 @@ They are not run in CI. CI runs lint and the offline suite on Python 3.11,
   of service; the endpoint may change, rate-limit, or block requests at any
   time. The headers exist only for compatibility: they are not authentication
   and do not bypass access controls.
+- The Douyin path renders Douyin's public embed player in a local headless
+  browser and downloads the MP4 that player exposes. It does not reverse
+  engineer Douyin's request signatures; it uses Douyin's public embed player.
+  The embed page is undocumented and may change or rate-limit automated use.
 - The tool does not implement DRM circumvention, paywall bypass, or
   access-control bypass. Whether a URL can be downloaded depends on the site,
   your account, and yt-dlp's extractor. Nothing here is a promise that a

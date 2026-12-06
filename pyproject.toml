@@ -4,8 +4,8 @@ build-backend = "hatchling.build"
 
 [project]
 name = "mediadl"
-version = "0.2.0"
-description = "Source-agnostic CLI media downloader with a dedicated Pinterest path and yt-dlp for other sites"
+version = "0.3.0"
+description = "Source-agnostic CLI media downloader with dedicated Pinterest and Douyin paths and yt-dlp for other sites"
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
@@ -16,6 +16,7 @@ keywords = [
     "media-downloader",
     "video-downloader",
     "pinterest",
+    "douyin",
     "twitter",
     "x",
     "yt-dlp",
@@ -56,7 +57,7 @@ packages = ["src/mediadl"]
 addopts = "-m 'not live'"
 testpaths = ["tests"]
 markers = [
-    "live: tests that hit the network (pinterest.com, pinimg.com, x.com), skipped by default",
+    "live: tests that hit the network (pinterest.com, pinimg.com, x.com, douyin.com), skipped by default",
 ]
 
 [tool.ruff]
