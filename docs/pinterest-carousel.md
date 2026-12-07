@@ -153,12 +153,12 @@ video-slot ordinal.
 Pinterest intermittently resets TLS connections from some networks, answers
 with 403/429, or returns a `success` envelope with `data: null`. `mediadl`
 retries these cases with exponential backoff (default 5 attempts, roughly 1s,
-2s, 4s, ... capped at 30s). Direct media downloads retry connection errors and
-403/408/425/429 and 500/502/503/504 responses; other 4xx responses such as
-400, 401, or 405 fail immediately. yt-dlp also performs its own internal
-retries while downloading, so the total number of network attempts can exceed
-`--retries`. A 404 or an explicit "not found" / "deleted" / "private" response
-is not treated as transient.
+2s, 4s, ... capped at 30s); the retryable status codes are listed under
+[Retries and exit codes](../README.md#retries-and-exit-codes). Other 4xx
+responses such as 400, 401, or 405 fail immediately. yt-dlp also performs its
+own internal retries while downloading, so the total number of network attempts
+can exceed `--retries`. A 404 or an explicit "not found" / "deleted" /
+"private" response is not treated as transient.
 
 Downloads are sequential. A carousel is processed one page at a time; there is
 no parallel scraping of boards or profiles. Respect the site's rate limits and
@@ -168,18 +168,9 @@ do not use the tool for bulk collection.
 
 The response shape is not a documented, stable API. If Pinterest changes field
 names or the `field_set_key`, parsing will fail or return empty slots. The
-repository keeps structural samples in `tests/fixtures/` so the offline suite
-can detect parser regressions. Every identifier, URL, and free-text field in
-those samples is synthesized; they are not records of real pins or accounts.
-To update:
-
-1. Record a fresh response for each pin shape you care about.
-2. Replace uploader names, usernames, IDs, board names and URLs, titles,
-   descriptions, SEO descriptions, and media or third-party links with
-   placeholder data. Keep the structural fields and the numbered list that slug
-   tests depend on.
-3. Update `parse.py` and the fixture expectations together.
-4. Run `uv run pytest`, `uv run ruff check .`, and `uv run ruff format --check .`.
+structural samples live in `tests/fixtures/`; see
+[`tests/fixtures/README.md`](../tests/fixtures/README.md) for their shapes and
+sanitization rules.
 
 The live tests (`uv run pytest -m live`) are opt-in and are not run in CI,
 because they depend on Pinterest's availability and on content that may be

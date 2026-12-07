@@ -233,10 +233,8 @@ creator nickname, and duration:
 mdl "https://www.douyin.com/video/<aweme_id>" --out media
 ```
 
-Accepted URL forms include `/video/<id>`, `/note/<id>`, `/share/video/<id>`,
-query parameters (`modal_id`, `vid`, `item_id`, `aweme_id`), `v.douyin.com`
-short links, and a bare numeric aweme id. See [`docs/douyin.md`](docs/douyin.md)
-for the full pipeline.
+Accepted URL forms are listed in [`docs/douyin.md`](docs/douyin.md), which also
+describes the full pipeline.
 
 If Chrome is missing or the embed player fails to render, the source falls back
 to yt-dlp. URLs without a single video id also fall back to yt-dlp, so profile
@@ -533,29 +531,13 @@ modules.
 
 ## Design note: why Pinterest carousels need PinResource
 
-As of the minimum supported yt-dlp version, its Pinterest extractor reads
-`data.videos.video_list` for ordinary video pins and
-`data.story_pin_data.pages[].blocks[].video.video_list` for story pins. It does
-not read `data.carousel_data.carousel_slots`. For a carousel pin, that leaves
-yt-dlp with zero formats and the error:
+yt-dlp's Pinterest extractor does not read
+`data.carousel_data.carousel_slots`, so carousel pins need the undocumented
+PinResource response that Pinterest's web client uses. `mediadl` reads that
+data and sends HLS-only renditions to yt-dlp.
 
-```text
-ERROR: [Pinterest] <pin_id>: No video formats found!
-```
-
-The carousel data is available from the undocumented PinResource endpoint used
-by the Pinterest web client:
-
-```text
-data.carousel_data.carousel_slots[i].videos.video_list.<FORMAT_ID>
-```
-
-`mediadl` reads that data, downloads each page's best direct format, and sends
-HLS-only renditions to yt-dlp. Story pins use the same approach across multiple
-pages, because yt-dlp's story path only takes one `video_list`.
-
-For the request shape, format de-duplication, retry behavior, and maintenance
-notes, see [`docs/pinterest-carousel.md`](docs/pinterest-carousel.md).
+For the response shape, format selection, and retry behavior, see
+[`docs/pinterest-carousel.md`](docs/pinterest-carousel.md).
 
 ## Limitations and troubleshooting
 
@@ -567,7 +549,7 @@ notes, see [`docs/pinterest-carousel.md`](docs/pinterest-carousel.md).
   player in a headless Chrome-compatible browser. Without one, `mdl` falls back
   to yt-dlp, which is often blocked without fresh cookies. Set `MEDIADL_CHROME`
   to choose a specific binary. The embed page's DOM classes can change without
-  notice; if they do, update the parser and fixtures together.
+  notice.
 - **Douyin image posts and live streams are unsupported.** Image carousel posts
   render an MP3 in the embed player, so they raise `NoVideoError` instead of
   being saved as audio. One URL produces at most one video slot.

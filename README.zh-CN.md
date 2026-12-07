@@ -211,9 +211,7 @@ https://open.douyin.com/player/video?vid=<aweme_id>&autoplay=1
 mdl "https://www.douyin.com/video/<aweme_id>" --out media
 ```
 
-支持的 URL 形式包括 `/video/<id>`、`/note/<id>`、`/share/video/<id>`、查询参数
-（`modal_id`、`vid`、`item_id`、`aweme_id`）、`v.douyin.com` 短链，以及纯
-数字 aweme id。完整流程见 [`docs/douyin.md`](docs/douyin.md)。
+支持的 URL 形式见 [`docs/douyin.md`](docs/douyin.md)，其中也描述了完整流程。
 
 Chrome 不可用或 embed 渲染失败时，会回退到 yt-dlp。没有单个视频 id 的 URL 也会
 回退到 yt-dlp，因此主页展开取决于 yt-dlp。这个回退通常需要新的 cookie；必要时
@@ -484,27 +482,11 @@ Pinterest 路径在
 
 ## 设计说明：为什么 carousel 需要 PinResource
 
-在当前最低支持的 yt-dlp 版本中，Pinterest 提取器从两个位置取格式：普通视频 Pin 的
-`data.videos.video_list`，以及 story Pin 的
-`data.story_pin_data.pages[].blocks[].video.video_list`。它不读
-`data.carousel_data.carousel_slots`。所以 carousel Pin 在 yt-dlp 看来是零格式，
-会报：
+yt-dlp 的 Pinterest 提取器不读 `data.carousel_data.carousel_slots`，所以
+carousel Pin 需要 Pinterest 网页客户端使用的未公开 PinResource 响应。`mediadl`
+读取这份数据，并把仅 HLS 的格式交给 yt-dlp。
 
-```text
-ERROR: [Pinterest] <pin_id>: No video formats found!
-```
-
-这些数据其实在 Pinterest 网页客户端使用的未公开 PinResource 响应里：
-
-```text
-data.carousel_data.carousel_slots[i].videos.video_list.<FORMAT_ID>
-```
-
-`mediadl` 读取这份数据，逐页下载最佳直链；只有 HLS 格式时才交给 yt-dlp。
-story Pin 用同样的思路跨页处理，因为 yt-dlp 的 story 路径只会取一个
-`video_list`。
-
-请求结构、格式去重、重试行为和维护方式见
+响应结构、格式选择和重试行为见
 [`docs/pinterest-carousel.md`](docs/pinterest-carousel.md)（英文）。
 
 ## 已知限制与排查
@@ -515,7 +497,7 @@ story Pin 用同样的思路跨页处理，因为 yt-dlp 的 story 路径只会�
 - **抖音需要 Chrome 或 Chromium。** 主路径用无头 Chrome 兼容浏览器渲染抖音的
   embed 播放器。没有浏览器时会回退到 yt-dlp，而 yt-dlp 通常需要新的 cookie。
   可以用 `MEDIADL_CHROME` 指定具体二进制。embed 页面里的 DOM class 可能无预告
-  变化；变化时需要同时更新解析器和 fixtures。
+  变化。
 - **抖音图文作品和直播不受支持。** 图文 carousel 的 embed 源是 MP3，会抛出
   `NoVideoError`，不会当音频保存。一个 URL 最多产出一个视频 slot。
 - **Pinterest 网络阻断。** 部分 IP 会被 Pinterest 间歇性重置 TLS，或收到

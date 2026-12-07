@@ -101,8 +101,7 @@ Chrome/Chromium or pass `--cookies-from-browser`.
   expansion depends on its extractor.
 - **Douyin can change the embed page.** The parser targets the current DOM
   classes (`video-desc`, `video-title`, `nickname`, `time-duration`) and the
-  `mime_type=video_mp4` marker or `.mp4` path. If Douyin changes them, update
-  `parse_embed_dom` and the fixtures together.
+  `mime_type=video_mp4` marker or `.mp4` path.
 - **Headless rendering has a fixed budget.** The player gets 20 seconds of
   virtual time and the process is killed after 60 seconds. A slow network or a
   blocked region can push the player into the yt-dlp fallback.
